@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if user owns the resource
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Helper function to validate string length
+    function validStringLength(str, maxLen) {
+      return str is string && str.size() <= maxLen;
+    }
+    
+    // User data - only owner can read/write
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+      
+      // Journals collection
+      match /journals/{journalId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) 
+          && validStringLength(request.resource.data.trigger, 500)
+          && validStringLength(request.resource.data.emotion, 500)
+          && validStringLength(request.resource.data.reframe, 1000)
+          && validStringLength(request.resource.data.content, 5000)
+          && request.resource.data.mode in ['cbt', 'free'];
+        allow update: if isOwner(userId)
+          && validStringLength(request.resource.data.trigger, 500)
+          && validStringLength(request.resource.data.emotion, 500)
+          && validStringLength(request.resource.data.reframe, 1000)
+          && validStringLength(request.resource.data.content, 5000);
+      }
+      
+      // Moods collection
+      match /moods/{moodId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.mood in ['Seneng', 'Tenang', 'Overthinking', 'Sedih', 'Capek', 'Kesel']
+          && validStringLength(request.resource.data.note, 500);
+      }
+      
+      // Skills collection
+      match /skills/{skillId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && validStringLength(request.resource.data.name, 50)
+          && request.resource.data.level is int
+          && request.resource.data.xp is int
+          && request.resource.data.maxXp is int;
+      }
+      
+      // Areas (Arah Hidup) collection
+      match /areas/{areaId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && validStringLength(request.resource.data.label, 50)
+          && request.resource.data.value is int
+          && request.resource.data.value >= 0
+          && request.resource.data.value <= 100;
+      }
+      
+      // Career tasks collection
+      match /career/{taskId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && validStringLength(request.resource.data.text, 200)
+          && request.resource.data.status in ['todo', 'doing', 'done'];
+          // Note: subtasks (array) and theme (string) fields are allowed via parent auth check
+      }
+      
+      // Profile data
+      match /profile/{document=**} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId);
+      }
+    }
+    
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,375 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+:root {
+  /* Modern Theme Variables */
+  --font-sans: 'Inter', sans-serif;
+  --font-heading: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Colors: Clean Slate & Vibrant Indigo */
+  --bg-page: #F8FAFC;
+  /* Slate 50 */
+  --bg-card: #FFFFFF;
+
+  --text-primary: #0F172A;
+  /* Slate 900 */
+  --text-secondary: #64748B;
+  /* Slate 500 */
+  --text-muted: #94A3B8;
+  /* Slate 400 */
+
+  --primary: #4F46E5;
+  /* Indigo 600 */
+  --primary-light: #818CF8;
+  --primary-dark: #4338CA;
+
+  --accent-pink: #EC4899;
+  --accent-teal: #14B8A6;
+  --accent-amber: #F59E0B;
+
+  /* UI Elements */
+  --border-subtle: #E2E8F0;
+  /* Slate 200 */
+  --border-focus: #4F46E5;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.02), 0 2px 4px -2px rgb(0 0 0 / 0.02);
+  --shadow-float: 0 20px 25px -5px rgb(0 0 0 / 0.05), 0 8px 10px -6px rgb(0 0 0 / 0.01);
+}
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --animate-fade-in: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-up: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+
+  ::selection {
+    background-color: #818CF8;
+    /* Indigo 400 */
+    color: white;
+  }
+}
+
+@layer components {
+
+  /* Layout Containers */
+  .container-main {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .content-wrapper {
+    @apply max-w-5xl mx-auto w-full transition-all duration-300;
+  }
+
+  /* Card Styles - Simpler, Cleaner */
+  .card {
+    @apply bg-white border border-slate-200 rounded-2xl shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] transition-all duration-300;
+  }
+
+  .card-flat {
+    @apply bg-slate-50 border border-slate-200 rounded-xl;
+  }
+
+  /* Glassmorphism - Refined */
+  .glass {
+    @apply bg-white/80 backdrop-blur-xl border border-white/20 shadow-sm;
+  }
+
+  /* Background Gradient - More subtle & professional */
+  .bg-glow-subtle {
+    background:
+      radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 85%, rgba(236, 72, 153, 0.08) 0%, transparent 40%);
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center font-medium transition-all duration-200 active:scale-[0.98];
+  }
+
+  .btn-primary {
+    @apply px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 shadow-lg shadow-slate-900/20 hover:shadow-xl hover:shadow-slate-900/30;
+  }
+
+  .btn-secondary {
+    @apply px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-sm;
+  }
+
+  .btn-ghost {
+    @apply px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100/50;
+  }
+
+  /* Inputs */
+  .input-modern {
+    @apply w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all;
+  }
+
+  /* Utilities */
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Theme-specific body classes will override these */
+body.theme-dark {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+@theme {
+  /* Fonts */
+  --font-serif: 'Lora', serif;
+  --font-sans: 'Outfit', sans-serif;
+
+  /* Colors - Book Palette */
+  /* Warm Paper Neutrals */
+  --color-paper-50: #FDFBF7;
+  /* Main Page Background */
+  --color-paper-100: #F8F5F0;
+  /* Slightly darker paper */
+  --color-paper-200: #EZEGE6;
+  --color-paper-300: #Dcd8d0;
+
+  /* Ink Colors */
+  --color-ink-900: #2C2C2C;
+  /* Primary Text */
+  --color-ink-700: #4A4A4A;
+  /* Secondary Text */
+  --color-ink-500: #6B6B6B;
+  /* Muted Text */
+  --color-ink-300: #A1A1A1;
+  /* Disabled/Placeholder */
+
+  /* Accompaniment Accent: Leather/Binder */
+  --color-brand-50: #F7F5F3;
+  --color-brand-100: #EAE0D5;
+  --color-brand-200: #D4C4B7;
+  --color-brand-300: #C2AFA0;
+  --color-brand-400: #B09A8B;
+  --color-brand-500: #9E8576;
+  /* Primary Accent */
+  --color-brand-600: #7F6A5D;
+  --color-brand-700: #605046;
+  --color-brand-800: #453932;
+  --color-brand-900: #2C241F;
+
+  /* Moods (Subtle Bookmarks) */
+  --color-mood-calm: #BFDBFE;
+  /* Blue */
+  --color-mood-heavy: #E5E7EB;
+  /* Grey */
+  --color-mood-full: #FEF3C7;
+  /* Yellow */
+  --color-mood-low: #FECACA;
+  /* Red */
+
+  /* Shadows */
+  --shadow-book: 0 4px 20px -2px rgba(44, 44, 44, 0.08);
+  --shadow-page: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  /* Animations */
+  --animate-fade-in: fadeIn 0.8s ease-out;
+  --animate-turn-page: turnPage 0.6s ease-in-out;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-serif);
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    line-height: 1.8;
+    /* Comfortable reading */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Selection color like a highlighter */
+  ::selection {
+    background-color: var(--color-brand-100);
+    color: var(--color-brand-900);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-ink-900);
+  }
+}
+
+@layer components {
+
+  /* The Main Book Page Container */
+  .book-container {
+    @apply max-w-2xl mx-auto px-6 sm:px-8 py-12 min-h-screen bg-transparent;
+  }
+
+  /* Buttons */
+  .btn-ink {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg font-sans text-sm font-medium transition-all duration-300;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg font-sans text-sm font-medium transition-all duration-300 bg-brand-900 text-white hover:bg-brand-800 shadow-sm active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg font-sans text-sm font-medium transition-all duration-300 bg-transparent text-ink-700 border border-brand-200 hover:border-brand-400 hover:text-ink-900;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg font-sans text-sm font-medium transition-all duration-300 text-ink-500 hover:text-ink-900 hover:bg-brand-50/50;
+  }
+
+  /* Inputs acting as lines */
+  .input-clean {
+    @apply w-full bg-transparent border-b border-transparent focus:border-brand-300 focus:outline-none transition-colors placeholder:text-ink-300 resize-none;
+  }
+
+  /* Scrapbook Elements */
+  .font-handwriting {
+    font-family: 'Outfit', sans-serif;
+    /* Fallback until a real handwriting font is loaded */
+  }
+
+  /* V3 Dashboard Styles */
+  .glass {
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(14px);
+  }
+
+  .soft {
+    box-shadow: 0 14px 50px rgba(2, 6, 23, 0.09);
+  }
+
+  .grad {
+    background:
+      radial-gradient(1200px 650px at 10% 10%, rgba(236, 72, 153, 0.16), transparent 60%),
+      radial-gradient(1100px 650px at 90% 25%, rgba(99, 102, 241, 0.19), transparent 55%),
+      radial-gradient(900px 650px at 55% 90%, rgba(16, 185, 129, 0.14), transparent 55%);
+  }
+
+  .chip {
+    border: 1px solid rgba(15, 23, 42, 0.10);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .btn {
+    @apply px-4 py-2 rounded-2xl transition-all duration-200;
+  }
+
+  /* Toast slide-in animation */
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .animate-slide-in-right {
+    animation: slide-in-right 0.3s ease-out;
+  }
+
+  /* Modal scale-in animation */
+  @keyframes scale-in {
+    from {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .animate-scale-in {
+    animation: scale-in 0.2s ease-out;
+  }
+}
