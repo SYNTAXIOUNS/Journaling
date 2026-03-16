@@ -1,12 +1,12 @@
-import React, { useState, useMemo } from 'react';
-import { Wallet, Plus, TrendingUp, TrendingDown, Target, Clock, BarChart2, Settings2, Lightbulb } from 'lucide-react';
+import React, { useState } from 'react';
+import { Wallet, Plus, TrendingUp, TrendingDown, Target, Clock, BarChart2, Lightbulb, Tags, Settings } from 'lucide-react';
 import FinanceDashboard from '../components/Finance/FinanceDashboard';
 import FinanceTransactions from '../components/Finance/FinanceTransactions';
 import FinanceBudget from '../components/Finance/FinanceBudget';
 import FinanceSavings from '../components/Finance/FinanceSavings';
 import FinanceReports from '../components/Finance/FinanceReports';
+import FinanceCategorySettings from '../components/Finance/FinanceCategorySettings';
 import AddTransactionModal from '../components/Finance/AddTransactionModal';
-import { useFinance } from '../context/FinanceContext';
 
 const tabs = [
   { id: 'dashboard', label: 'Overview', icon: BarChart2 },
@@ -14,6 +14,7 @@ const tabs = [
   { id: 'budget', label: 'Budget', icon: TrendingDown },
   { id: 'savings', label: 'Tabungan', icon: Target },
   { id: 'reports', label: 'Laporan', icon: Lightbulb },
+  { id: 'categories', label: 'Kategori', icon: Settings },
 ];
 
 const Finance = () => {
@@ -40,18 +41,11 @@ const Finance = () => {
           <p className="text-slate-500 text-sm ml-[52px]">Kelola keuangan kamu dengan tenang dan terorganisir.</p>
         </div>
         <div className="flex gap-2">
-          <button
-            onClick={() => handleQuickAdd('income')}
-            className="btn btn-secondary flex items-center gap-2 text-emerald-700 border-emerald-200 hover:bg-emerald-50"
-          >
+          <button onClick={() => handleQuickAdd('income')} className="btn btn-secondary flex items-center gap-2 text-emerald-700 border-emerald-200 hover:bg-emerald-50">
             <TrendingUp size={16} />
             <span className="hidden sm:inline">Pemasukan</span>
-            <span className="sm:hidden">+</span>
           </button>
-          <button
-            onClick={() => handleQuickAdd('expense')}
-            className="btn btn-primary flex items-center gap-2"
-          >
+          <button onClick={() => handleQuickAdd('expense')} className="btn btn-primary flex items-center gap-2">
             <Plus size={16} />
             Pengeluaran
           </button>
@@ -64,15 +58,10 @@ const Finance = () => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
           return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap flex-1 justify-center ${
-                active
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700 hover:bg-white/50'
-              }`}
-            >
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap flex-1 justify-center min-w-fit ${
+                active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-white/50'
+              }`}>
               <Icon size={15} />
               <span>{tab.label}</span>
             </button>
@@ -87,14 +76,11 @@ const Finance = () => {
         {activeTab === 'budget' && <FinanceBudget />}
         {activeTab === 'savings' && <FinanceSavings />}
         {activeTab === 'reports' && <FinanceReports />}
+        {activeTab === 'categories' && <FinanceCategorySettings />}
       </div>
 
-      {/* Add Transaction Modal */}
       {showAddModal && (
-        <AddTransactionModal
-          initialType={addType}
-          onClose={() => setShowAddModal(false)}
-        />
+        <AddTransactionModal initialType={addType} onClose={() => setShowAddModal(false)} />
       )}
     </section>
   );

@@ -1,7 +1,9 @@
-import React from 'react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
-import { Sparkles, TrendingUp, TrendingDown } from 'lucide-react';
+import React, { useState } from 'react';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { Sparkles, Download, FileSpreadsheet, FileText, ChevronDown } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
+import { useGlowly } from '../../context/GlowlyContext';
+import { exportToExcel, exportToCSV, exportToPDF } from '../../services/financeExport';
 
 const formatCurrency = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
 const formatShort = (n) => { if (n >= 1000000) return `${(n / 1000000).toFixed(1)}jt`; if (n >= 1000) return `${(n / 1000).toFixed(0)}rb`; return n; };
@@ -11,9 +13,7 @@ const CustomBarTooltip = ({ active, payload, label }) => {
     return (
       <div className="bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-lg text-xs">
         <p className="font-bold text-slate-700 mb-1">{label}</p>
-        {payload.map((p, i) => (
-          <p key={i} style={{ color: p.fill }} className="font-medium">{p.name}: {formatCurrency(p.value)}</p>
-        ))}
+        {payload.map((p, i) => <p key={i} style={{ color: p.fill }} className="font-medium">{p.name}: {formatCurrency(p.value)}</p>)}
       </div>
     );
   }
@@ -21,17 +21,28 @@ const CustomBarTooltip = ({ active, payload, label }) => {
 };
 
 const FinanceReports = () => {
-  const { transactions, categories, totalIncome, totalExpense, spendingByCategory } = useFinance();
+  const { transactions, categories, totalIncome, totalExpense, balance, spendingByCategory } = useFinance();
+  const { addToast, user } = useGlowly();
+  const [showExport, setShowExport] = useState(false);
 
-  // Monthly summary for last 6 months
+  const handleExport = (type) => {
+    setShowExport(false);
+    try {
+      if (type === 'excel') { exportToExcel(transactions, categories, totalIncome, totalExpense, balance); addToast('File Excel berhasil diunduh 📊', 'success'); }
+      else if (type === 'csv') { exportToCSV(transactions, categories); addToast('File CSV berhasil diunduh 📄', 'success'); }
+      else if (type === 'pdf') { exportToPDF(transactions, categories, totalIncome, totalExpense, balance, user?.displayName); }
+    } catch (err) {
+      addToast('Gagal mengekspor. Coba lagi.', 'error');
+    }
+  };
+
   const monthlySummary = Array.from({ length: 6 }, (_, i) => {
-    const d = new Date();
-    d.setMonth(d.getMonth() - (5 - i));
+    const d = new Date(); d.setMonth(d.getMonth() - (5 - i));
     const monthKey = d.toISOString().slice(0, 7);
     const label = d.toLocaleDateString('id-ID', { month: 'short' });
     const income = transactions.filter(t => t.type === 'income' && (t.date || t.createdAt || '').slice(0, 7) === monthKey).reduce((s, t) => s + t.amount, 0);
     const expense = transactions.filter(t => t.type === 'expense' && (t.date || t.createdAt || '').slice(0, 7) === monthKey).reduce((s, t) => s + t.amount, 0);
-    return { label, income, expense, net: income - expense };
+    return { label, income, expense };
   });
 
   const savingsRate = totalIncome > 0 ? Math.max(0, ((totalIncome - totalExpense) / totalIncome) * 100) : 0;
@@ -41,17 +52,45 @@ const FinanceReports = () => {
   if (savingsRate >= 20) insights.push({ type: 'positive', emoji: '🎉', text: `Rasio tabunganmu ${savingsRate.toFixed(0)}%! Kamu mengelola keuangan dengan sangat baik.` });
   else if (savingsRate > 0) insights.push({ type: 'neutral', emoji: '💡', text: `Rasio tabunganmu ${savingsRate.toFixed(0)}%. Coba tingkatkan ke 20% untuk keuangan yang lebih sehat.` });
   else if (totalIncome > 0) insights.push({ type: 'warning', emoji: '⚠️', text: 'Kamu belum menyisakan tabungan bulan ini. Coba kurangi pengeluaran yang tidak mendesak.' });
-
   if (topSpendingCats.length > 0) {
     const top = topSpendingCats[0];
     insights.push({ type: 'neutral', emoji: '📊', text: `${top.emoji} ${top.label} adalah pengeluaran terbesar bulan ini: ${formatCurrency(top.spent)}.` });
   }
 
-  const BAR_COLORS_INCOME = '#10b981';
-  const BAR_COLORS_EXPENSE = '#f43f5e';
-
   return (
     <div className="space-y-6">
+      {/* Header with Export */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="font-display font-bold text-xl text-slate-900">Laporan Keuangan</h2>
+          <p className="text-sm text-slate-500">Analisis dan ekspor data transaksimu.</p>
+        </div>
+        {transactions.length > 0 && (
+          <div className="relative">
+            <button onClick={() => setShowExport(!showExport)}
+              className="btn btn-secondary flex items-center gap-2 text-sm">
+              <Download size={15} /> Ekspor <ChevronDown size={13} className={`transition-transform ${showExport ? 'rotate-180' : ''}`} />
+            </button>
+            {showExport && (
+              <>
+                <div className="fixed inset-0 z-[60]" onClick={() => setShowExport(false)} />
+                <div className="absolute right-0 top-full mt-2 bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden z-[61] min-w-[180px] animate-scale-in">
+                  <button onClick={() => handleExport('excel')} className="w-full px-4 py-3 text-sm text-left font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors">
+                    <FileSpreadsheet size={16} className="text-emerald-600" /> Excel (.xlsx)
+                  </button>
+                  <button onClick={() => handleExport('csv')} className="w-full px-4 py-3 text-sm text-left font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors">
+                    <FileText size={16} className="text-blue-600" /> CSV
+                  </button>
+                  <button onClick={() => handleExport('pdf')} className="w-full px-4 py-3 text-sm text-left font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors">
+                    <FileText size={16} className="text-rose-600" /> PDF (Print)
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <div className="card p-4">
@@ -82,8 +121,8 @@ const FinanceReports = () => {
             <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
             <YAxis tickFormatter={formatShort} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
             <Tooltip content={<CustomBarTooltip />} />
-            <Bar dataKey="income" name="Pemasukan" fill={BAR_COLORS_INCOME} radius={[6, 6, 0, 0]} maxBarSize={28} />
-            <Bar dataKey="expense" name="Pengeluaran" fill={BAR_COLORS_EXPENSE} radius={[6, 6, 0, 0]} maxBarSize={28} />
+            <Bar dataKey="income" name="Pemasukan" fill="#10b981" radius={[6, 6, 0, 0]} maxBarSize={28} />
+            <Bar dataKey="expense" name="Pengeluaran" fill="#f43f5e" radius={[6, 6, 0, 0]} maxBarSize={28} />
           </BarChart>
         </ResponsiveContainer>
         <div className="flex gap-4 mt-3">
@@ -97,15 +136,12 @@ const FinanceReports = () => {
         <div className="card p-5">
           <h3 className="font-display font-bold text-slate-900 mb-4">Rincian per Kategori</h3>
           <div className="space-y-3">
-            {topSpendingCats.map((cat, i) => {
+            {topSpendingCats.map(cat => {
               const pct = totalExpense > 0 ? (cat.spent / totalExpense) * 100 : 0;
               return (
                 <div key={cat.id}>
                   <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">{cat.emoji}</span>
-                      <span className="text-sm font-medium text-slate-700">{cat.label}</span>
-                    </div>
+                    <div className="flex items-center gap-2"><span className="text-lg">{cat.emoji}</span><span className="text-sm font-medium text-slate-700">{cat.label}</span></div>
                     <div className="flex items-center gap-3">
                       <span className="text-xs text-slate-400">{pct.toFixed(0)}%</span>
                       <span className="text-sm font-bold text-slate-900">{formatCurrency(cat.spent)}</span>
